@@ -1,25 +1,58 @@
+// ===============================
+// USER
+// ===============================
+
 function getUser() {
     return localStorage.getItem("user");
 }
+
 
 function getKey(key) {
     return key + "_" + getUser();
 }
 
-// ---------- TRANSACTIONS ----------
+
+// ===============================
+// TRANSACTIONS
+// ===============================
+
 function getTransactions() {
-    return JSON.parse(localStorage.getItem(getKey("transactions"))) || [];
+
+    return JSON.parse(
+        localStorage.getItem(getKey("transactions"))
+    ) || [];
+
 }
+
 
 function saveTransactions(data) {
-    localStorage.setItem(getKey("transactions"), JSON.stringify(data));
+
+    localStorage.setItem(
+        getKey("transactions"),
+        JSON.stringify(data)
+    );
+
 }
 
-// ---------- GOAL ----------
+
+// ===============================
+// GOALS
+// ===============================
+
 function getGoal() {
-    return JSON.parse(localStorage.getItem(getKey("goal"))) || 0;
+
+    return JSON.parse(
+        localStorage.getItem(getKey("goal"))
+    ) || 0;
+
 }
+
 
 function setGoal(value) {
-    localStorage.setItem(getKey("goal"), JSON.stringify(value));
+
+    localStorage.setItem(
+        getKey("goal"),
+        JSON.stringify(Number(value))
+    );
+
 }

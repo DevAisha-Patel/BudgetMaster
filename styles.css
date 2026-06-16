@@ -1,88 +1,80 @@
+/* =========================
+   GLOBAL STYLE (FINTECH UI)
+========================= */
+
 body {
-    background: #f5f7fb;
-    font-family: "Segoe UI", sans-serif;
+    background: #f8fafc;
+    font-family: 'Segoe UI', sans-serif;
 }
 
-.hero-section {
-    margin-bottom: 50px;
+/* NAVBAR */
+.navbar {
+    background: white !important;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
 }
 
-.hero-section h1 {
-    color: #1e293b;
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #6D5EF8, #EC4899);
+    -webkit-background-clip: text;
+    color: transparent !important;
 }
 
-.hero-section p {
-    color: #64748b;
-}
+/* CARDS */
+.card-modern {
+    background: white;
+    border-radius: 25px;
+    padding: 20px;
+    border: 2px solid transparent;
 
-.budget-card {
-    border: none;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    transition: 0.3s ease;
-}
+    background-image:
+        linear-gradient(white, white),
+        linear-gradient(135deg, #6D5EF8, #EC4899);
 
-.budget-card:hover {
-    transform: translateY(-5px);
-}
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
 
-.income-card .card-header {
-    background: #198754;
-    color: white;
-}
-
-.expense-card .card-header {
-    background: #dc3545;
-    color: white;
-}
-
-.summary-card {
-    border: none;
-    border-radius: 20px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.08);
 }
 
-.summary-number {
-    font-size: 2rem;
-    font-weight: 700;
+/* HERO */
+.hero {
+    background: linear-gradient(135deg, #6D5EF8, #EC4899);
+    color: white;
+    border-radius: 25px;
+    padding: 35px;
 }
 
-.table {
-    margin-bottom: 0;
+/* BUTTON */
+.btn-gradient {
+    background: linear-gradient(135deg, #6D5EF8, #EC4899);
+    color: white;
+    border: none;
 }
 
-.table thead th {
-    vertical-align: middle;
-}
-
-.btn {
-    border-radius: 10px;
-}
-
-.card {
+/* PROGRESS */
+.progress {
+    height: 25px;
     border-radius: 20px;
 }
 
-.form-control,
-.form-select {
-    border-radius: 10px;
+.progress-bar {
+    background: linear-gradient(90deg, #6D5EF8, #EC4899);
 }
 
-.btn-primary {
-    padding: 12px 24px;
+/* TRANSACTIONS */
+.transaction {
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
 }
 
-.btn-lg {
-    padding: 12px 30px;
+/* STAT TEXT */
+.stat h2 {
+    font-weight: 800;
 }
 
-@media (max-width: 768px) {
-    .summary-number {
-        font-size: 1.5rem;
-    }
-
-    .hero-section h1 {
-        font-size: 2.5rem;
-    }
+/* BANK CARD ICON */
+.bank-icon {
+    font-size: 50px;
 }

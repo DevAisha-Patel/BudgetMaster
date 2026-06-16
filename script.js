@@ -1,123 +1,322 @@
-function checkLogin() {
-    if (!localStorage.getItem("user")) {
-        window.location.href = "login.html";
+// ==========================
+// LOGIN
+// ==========================
+
+function checkLogin(){
+
+    if(!localStorage.getItem("user")){
+        window.location.href="login.html";
     }
+
 }
 
-checkLogin();
 
-let transactions = getTransactions();
+// ==========================
+// LOGOUT
+// ==========================
 
-let budget = getBudget();
-let goal = getGoal();
+function logout(){
 
-// ---------------- LOGIN ----------------
-
-function logout() {
     localStorage.removeItem("user");
-    window.location.href = "login.html";
+
+    window.location.href="login.html";
+
 }
 
-// ---------------- AUTO CATEGORY ----------------
 
-function autoCategory(desc) {
 
-    desc = desc.toLowerCase();
+// ==========================
+// CATEGORY DETECTION
+// ==========================
 
-    if (desc.includes("tesco") || desc.includes("aldi")) return "Food";
-    if (desc.includes("rent")) return "Housing";
-    if (desc.includes("uber") || desc.includes("bus")) return "Transport";
-    if (desc.includes("netflix")) return "Entertainment";
+function autoCategory(name){
+
+    name=name.toLowerCase();
+
+
+    if(
+        name.includes("tesco") ||
+        name.includes("food") ||
+        name.includes("aldi") ||
+        name.includes("restaurant")
+    ){
+        return "Food";
+    }
+
+
+    if(
+        name.includes("rent") ||
+        name.includes("house")
+    ){
+        return "Housing";
+    }
+
+
+    if(
+        name.includes("uber") ||
+        name.includes("bus") ||
+        name.includes("train")
+    ){
+        return "Transport";
+    }
+
+
+    if(
+        name.includes("netflix") ||
+        name.includes("game")
+    ){
+        return "Entertainment";
+    }
+
 
     return "Other";
+
 }
 
-// ---------------- ADD ----------------
 
-function addTransaction() {
 
-    const type = document.getElementById("type").value;
-    const desc = document.getElementById("desc").value;
-    const amount = parseFloat(document.getElementById("amount").value);
+// ==========================
+// ADD TRANSACTION
+// ==========================
 
-    if (!desc || isNaN(amount)) return;
+function addTransaction(type,name,amount){
+
+    let transactions=getTransactions();
+
 
     transactions.push({
-        id: Date.now(),
-        type,
-        desc,
-        amount,
-        category: autoCategory(desc)
+
+        id:Date.now(),
+
+        type:type,
+
+        name:name,
+
+        amount:Number(amount),
+
+        category:autoCategory(name),
+
+        date:new Date().toLocaleDateString()
+
     });
+
 
     saveTransactions(transactions);
 
-    document.getElementById("msg").innerHTML =
-        `<div class="alert alert-success">Added ✔</div>`;
 }
 
-// ---------------- DASHBOARD ----------------
 
-function updateDashboard() {
 
-    const income = transactions.filter(t => t.type === "Income")
-        .reduce((a,b)=>a+b.amount,0);
+// ==========================
+// DELETE
+// ==========================
 
-    const expenses = transactions.filter(t => t.type === "Expense")
-        .reduce((a,b)=>a+b.amount,0);
+function deleteTransaction(id){
 
-    const balance = income - expenses;
+    let transactions=getTransactions();
 
-    if (document.getElementById("income"))
-        document.getElementById("income").textContent = income;
 
-    if (document.getElementById("expenses"))
-        document.getElementById("expenses").textContent = expenses;
+    transactions =
+    transactions.filter(
+        t=>t.id!==id
+    );
 
-    if (document.getElementById("budget"))
-        document.getElementById("budget").textContent = budget;
 
-    if (document.getElementById("goal"))
-        document.getElementById("goal").textContent = goal;
+    saveTransactions(transactions);
 
-    if (document.getElementById("goalBar")) {
 
-        let percent = Math.min((income / goal) * 100, 100);
+    location.reload();
 
-        document.getElementById("goalBar").style.width = percent + "%";
-        document.getElementById("goalBar").textContent = percent.toFixed(0) + "%";
-    }
 }
 
-// ---------------- CHART ----------------
 
-function loadChart() {
 
-    const ctx = document.getElementById("chart");
-    if (!ctx) return;
+// ==========================
+// EDIT
+// ==========================
 
-    const categories = {};
+let editingID=null;
 
-    transactions.forEach(t => {
-        if (t.type === "Expense") {
+
+
+function openEdit(id){
+
+    let transaction =
+    getTransactions()
+    .find(t=>t.id===id);
+
+
+    editingID=id;
+
+
+    document.getElementById("editName").value =
+    transaction.name;
+
+
+    document.getElementById("editAmount").value =
+    transaction.amount;
+
+}
+
+
+
+function saveEdit(){
+
+
+    let transactions=getTransactions();
+
+
+    let transaction =
+    transactions.find(
+        t=>t.id===editingID
+    );
+
+
+    transaction.name =
+    document.getElementById("editName").value;
+
+
+    transaction.amount =
+    Number(
+        document.getElementById("editAmount").value
+    );
+
+
+    transaction.category =
+    autoCategory(transaction.name);
+
+
+    saveTransactions(transactions);
+
+
+    location.reload();
+
+}
+
+
+
+// ==========================
+// TOTALS
+// ==========================
+
+function getTotals(){
+
+    let transactions=getTransactions();
+
+
+    let income=0;
+
+    let expenses=0;
+
+
+
+    transactions.forEach(t=>{
+
+
+        if(t.type==="income"){
+
+            income+=Number(t.amount);
+
+        }
+        else{
+
+            expenses+=Number(t.amount);
+
+        }
+
+
+    });
+
+
+
+    return{
+
+        income,
+
+        expenses,
+
+        balance:income-expenses
+
+    };
+
+
+}
+
+
+
+// ==========================
+// CHART
+// ==========================
+
+
+function createChart(id){
+
+
+    let canvas=document.getElementById(id);
+
+
+    if(!canvas)return;
+
+
+
+    let transactions=getTransactions();
+
+
+
+    let categories={};
+
+
+
+    transactions.forEach(t=>{
+
+
+        if(t.type==="expense"){
+
+
             categories[t.category] =
-                (categories[t.category] || 0) + t.amount;
+            (categories[t.category] || 0)
+            + Number(t.amount);
+
+
         }
+
+
     });
 
-    new Chart(ctx, {
-        type: "pie",
-        data: {
-            labels: Object.keys(categories),
-            datasets: [{
-                data: Object.values(categories),
-                backgroundColor: ["red","blue","green","orange","purple"]
+
+
+    new Chart(canvas,{
+
+        type:"doughnut",
+
+        data:{
+
+
+            labels:Object.keys(categories),
+
+
+            datasets:[{
+
+
+                data:Object.values(categories),
+
+
+                backgroundColor:[
+
+                    "#6D5EF8",
+                    "#EC4899",
+                    "#22C55E",
+                    "#F59E0B",
+                    "#3B82F6"
+
+                ]
+
+
             }]
+
         }
+
     });
+
+
 }
-
-// ---------------- INIT ----------------
-
-updateDashboard();
-loadChart();
