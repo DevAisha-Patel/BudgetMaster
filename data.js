@@ -1,23 +1,25 @@
+function getUser() {
+    return localStorage.getItem("user");
+}
+
+function getKey(key) {
+    return key + "_" + getUser();
+}
+
+// ---------- TRANSACTIONS ----------
 function getTransactions() {
-    return JSON.parse(localStorage.getItem("transactions")) || [];
+    return JSON.parse(localStorage.getItem(getKey("transactions"))) || [];
 }
 
 function saveTransactions(data) {
-    localStorage.setItem("transactions", JSON.stringify(data));
+    localStorage.setItem(getKey("transactions"), JSON.stringify(data));
 }
 
-function getBudget() {
-    return JSON.parse(localStorage.getItem("budget")) || 1000;
-}
-
-function saveBudget(value) {
-    localStorage.setItem("budget", JSON.stringify(value));
-}
-
+// ---------- GOAL ----------
 function getGoal() {
-    return JSON.parse(localStorage.getItem("goal")) || 500;
+    return JSON.parse(localStorage.getItem(getKey("goal"))) || 0;
 }
 
-function saveGoal(value) {
-    localStorage.setItem("goal", JSON.stringify(value));
+function setGoal(value) {
+    localStorage.setItem(getKey("goal"), JSON.stringify(value));
 }

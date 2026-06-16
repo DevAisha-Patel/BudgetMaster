@@ -8,17 +8,26 @@
 </head>
 
 <body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <span class="navbar-brand" id="brand">Budget Master</span>
+        <div>
+            <a href="index.html" class="btn btn-outline-light btn-sm">Dashboard</a>
+            <a href="add.html" class="btn btn-outline-light btn-sm">Add</a>
+            <a href="analytics.html" class="btn btn-outline-light btn-sm">Analytics</a>
+            <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </nav>
 
-<div class="container py-5">
+    <div class="container py-5">
 
-    <h2>Spending Chart</h2>
+        <h2>Spending Chart</h2>
 
-    <canvas id="chart"></canvas>
+        <canvas id="chart"></canvas>
 
-</div>
+    </div>
 
-<script src="data.js"></script>
-<script src="script.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
 
 </body>
 </html>

@@ -18,53 +18,116 @@
     </div>
 </nav>
 
-<div class="container py-5">
+<div class="container py-4">
 
-    <h2>Dashboard</h2>
+    <h3 id="welcome"></h3>
 
-    <div class="row text-center">
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mt-1">
 
-        <div class="col-md-3">
-            <div class="card p-3">
-                <h5>Income</h5>
-                <h3 class="text-success">£<span id="income">0</span></h3>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center">
+                <h6>Income</h6>
+                <h4 class="text-success">£<span id="income">0</span></h4>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card p-3">
-                <h5>Expenses</h5>
-                <h3 class="text-danger">£<span id="expenses">0</span></h3>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center">
+                <h6>Expenses</h6>
+                <h4 class="text-danger">£<span id="expenses">0</span></h4>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card p-3">
-                <h5>Budget</h5>
-                <h3>£<span id="budget">0</span></h3>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center">
+                <h6>Balance</h6>
+                <h4>£<span id="balance">0</span></h4>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card p-3">
-                <h5>Goal</h5>
-                <h3>£<span id="goal">0</span></h3>
+        <div class="col-6 col-md-3">
+            <div class="card p-3 text-center">
+                <h6>Goal</h6>
+                <h4>£<span id="goal">0</span></h4>
             </div>
         </div>
 
     </div>
 
+    <!-- PROGRESS -->
     <div class="card mt-4 p-3">
-        <h5>Progress to Goal</h5>
+        <h6>Goal Progress</h6>
         <div class="progress">
             <div id="goalBar" class="progress-bar"></div>
         </div>
     </div>
 
+    <!-- TRANSACTIONS -->
+    <div class="card mt-4 p-3">
+        <h5>Recent Transactions</h5>
+        <ul id="list" class="list-group"></ul>
+    </div>
+
 </div>
 
 <script src="data.js"></script>
-<script src="script.js"></script>
+
+<script>
+const user = getUser();
+
+if (!user) {
+    window.location.href = "login.html";
+}
+
+document.getElementById("welcome").innerText = `Welcome, ${user}`;
+
+// ---------- LOAD DATA ----------
+function load() {
+
+    let transactions = getTransactions();
+
+    let income = 0;
+    let expenses = 0;
+
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    transactions.forEach(t => {
+
+        if (t.type === "income") income += Number(t.amount);
+        if (t.type === "expense") expenses += Number(t.amount);
+
+        list.innerHTML += `
+            <li class="list-group-item d-flex justify-content-between">
+                <span>${t.name}</span>
+                <span class="${t.type === "income" ? "text-success" : "text-danger"}">
+                    £${t.amount}
+                </span>
+            </li>
+        `;
+    });
+
+    let balance = income - expenses;
+    let goal = getGoal();
+
+    document.getElementById("income").innerText = income;
+    document.getElementById("expenses").innerText = expenses;
+    document.getElementById("balance").innerText = balance;
+    document.getElementById("goal").innerText = goal;
+
+    // progress
+    let percent = goal > 0 ? (expenses / goal) * 100 : 0;
+    document.getElementById("goalBar").style.width = percent + "%";
+}
+
+function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+}
+
+load();
+</script>
 
 </body>
 </html>

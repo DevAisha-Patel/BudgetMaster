@@ -1,6 +1,10 @@
-if (!localStorage.getItem("user")) {
-    window.location.href = "login.html";
+function checkLogin() {
+    if (!localStorage.getItem("user")) {
+        window.location.href = "login.html";
+    }
 }
+
+checkLogin();
 
 let transactions = getTransactions();
 
