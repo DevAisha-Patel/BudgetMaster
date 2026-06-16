@@ -1,215 +1,119 @@
-// Elements
+if (!localStorage.getItem("user")) {
+    window.location.href = "login.html";
+}
 
-const transactionHistory = document.getElementById("transaction-history");
+let transactions = getTransactions();
 
-const totalIncomeEl = document.getElementById("total-income");
-const totalExpensesEl = document.getElementById("total-expenses");
-const balanceEl = document.getElementById("balance");
+let budget = getBudget();
+let goal = getGoal();
 
-const statusMessage = document.getElementById("status-message");
-const bankMessage = document.getElementById("bank-message");
+// ---------------- LOGIN ----------------
 
-// Data
+function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+}
 
-let transactions = [];
+// ---------------- AUTO CATEGORY ----------------
 
-// Bank Button
+function autoCategory(desc) {
 
-document
-    .getElementById("connect-bank")
-    .addEventListener("click", function () {
+    desc = desc.toLowerCase();
 
-        bankMessage.innerHTML = `
-            <div class="alert alert-info alert-dismissible fade show">
-                🏦 Bank connection is coming soon!
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        `;
-    });
+    if (desc.includes("tesco") || desc.includes("aldi")) return "Food";
+    if (desc.includes("rent")) return "Housing";
+    if (desc.includes("uber") || desc.includes("bus")) return "Transport";
+    if (desc.includes("netflix")) return "Entertainment";
 
-// Income
+    return "Other";
+}
 
-function addIncome() {
+// ---------------- ADD ----------------
 
-    const description = document
-        .getElementById("income-description")
-        .value.trim();
+function addTransaction() {
 
-    const amount = parseFloat(
-        document.getElementById("income-amount").value
-    );
+    const type = document.getElementById("type").value;
+    const desc = document.getElementById("desc").value;
+    const amount = parseFloat(document.getElementById("amount").value);
 
-    if (!description || isNaN(amount) || amount <= 0) {
-        showMessage("Please enter a valid income.", "warning");
-        return;
-    }
+    if (!desc || isNaN(amount)) return;
 
     transactions.push({
         id: Date.now(),
-        description,
-        category: "Income",
+        type,
+        desc,
         amount,
-        type: "Income"
+        category: autoCategory(desc)
     });
 
-    renderTransactions();
-    updateSummary();
+    saveTransactions(transactions);
 
-    document.getElementById("income-description").value = "";
-    document.getElementById("income-amount").value = "";
-
-    showMessage(`✅ Income added (£${amount.toFixed(2)})`, "success");
+    document.getElementById("msg").innerHTML =
+        `<div class="alert alert-success">Added ✔</div>`;
 }
 
-// Expense
+// ---------------- DASHBOARD ----------------
 
-function addExpense() {
+function updateDashboard() {
 
-    const description = document
-        .getElementById("expense-description")
-        .value.trim();
+    const income = transactions.filter(t => t.type === "Income")
+        .reduce((a,b)=>a+b.amount,0);
 
-    const category = document
-        .getElementById("expense-category")
-        .value;
-
-    const amount = parseFloat(
-        document.getElementById("expense-amount").value
-    );
-
-    if (!description || isNaN(amount) || amount <= 0) {
-        showMessage("Please enter a valid expense.", "warning");
-        return;
-    }
-
-    transactions.push({
-        id: Date.now(),
-        description,
-        category,
-        amount,
-        type: "Expense"
-    });
-
-    renderTransactions();
-    updateSummary();
-
-    document.getElementById("expense-description").value = "";
-    document.getElementById("expense-amount").value = "";
-
-    showMessage(`💸 Expense added (£${amount.toFixed(2)})`, "danger");
-}
-
-// Render Table
-
-function renderTransactions() {
-
-    transactionHistory.innerHTML = "";
-
-    transactions.forEach(transaction => {
-
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
-            <td>${transaction.description}</td>
-            <td>${transaction.category}</td>
-            <td>£${transaction.amount.toFixed(2)}</td>
-
-            <td>
-                <span class="badge ${
-                    transaction.type === "Income"
-                        ? "bg-success"
-                        : "bg-danger"
-                }">
-                    ${transaction.type}
-                </span>
-            </td>
-
-            <td>
-                <button
-                    class="btn btn-sm btn-outline-danger"
-                    onclick="deleteTransaction(${transaction.id})">
-                    Delete
-                </button>
-            </td>
-        `;
-
-        transactionHistory.appendChild(row);
-    });
-}
-
-// Delete Transaction
-
-function deleteTransaction(id) {
-
-    transactions = transactions.filter(
-        t => t.id !== id
-    );
-
-    renderTransactions();
-    updateSummary();
-
-    showMessage("🗑️ Transaction deleted", "secondary");
-}
-
-// Summary
-
-function updateSummary() {
-
-    const income = transactions
-        .filter(t => t.type === "Income")
-        .reduce((sum, t) => sum + t.amount, 0);
-
-    const expenses = transactions
-        .filter(t => t.type === "Expense")
-        .reduce((sum, t) => sum + t.amount, 0);
+    const expenses = transactions.filter(t => t.type === "Expense")
+        .reduce((a,b)=>a+b.amount,0);
 
     const balance = income - expenses;
 
-    totalIncomeEl.textContent = income.toFixed(2);
-    totalExpensesEl.textContent = expenses.toFixed(2);
-    balanceEl.textContent = balance.toFixed(2);
+    if (document.getElementById("income"))
+        document.getElementById("income").textContent = income;
 
-    balanceEl.classList.remove("text-success", "text-danger");
+    if (document.getElementById("expenses"))
+        document.getElementById("expenses").textContent = expenses;
 
-    if (balance >= 0) {
-        balanceEl.classList.add("text-success");
-    } else {
-        balanceEl.classList.add("text-danger");
+    if (document.getElementById("budget"))
+        document.getElementById("budget").textContent = budget;
+
+    if (document.getElementById("goal"))
+        document.getElementById("goal").textContent = goal;
+
+    if (document.getElementById("goalBar")) {
+
+        let percent = Math.min((income / goal) * 100, 100);
+
+        document.getElementById("goalBar").style.width = percent + "%";
+        document.getElementById("goalBar").textContent = percent.toFixed(0) + "%";
     }
 }
 
-// Clear All
+// ---------------- CHART ----------------
 
-function clearAll() {
+function loadChart() {
 
-    if (transactions.length === 0) {
-        showMessage("Nothing to clear.", "warning");
-        return;
-    }
+    const ctx = document.getElementById("chart");
+    if (!ctx) return;
 
-    transactions = [];
+    const categories = {};
 
-    renderTransactions();
-    updateSummary();
+    transactions.forEach(t => {
+        if (t.type === "Expense") {
+            categories[t.category] =
+                (categories[t.category] || 0) + t.amount;
+        }
+    });
 
-    showMessage("🧹 All transactions cleared", "info");
+    new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: Object.keys(categories),
+            datasets: [{
+                data: Object.values(categories),
+                backgroundColor: ["red","blue","green","orange","purple"]
+            }]
+        }
+    });
 }
 
-// Bootstrap Message System
+// ---------------- INIT ----------------
 
-function showMessage(message, type) {
-
-    statusMessage.innerHTML = `
-        <div class="alert alert-${type} alert-dismissible fade show">
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    `;
-
-    setTimeout(() => {
-        statusMessage.innerHTML = "";
-    }, 4000);
-}
-
-renderTransactions();
-updateSummary();
+updateDashboard();
+loadChart();
