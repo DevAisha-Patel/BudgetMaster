@@ -88,4 +88,3 @@ This upgrade will turn the project from a browser‑only tool into a proper full
 ## Contributions
 Suggestions and improvements are welcome. Feel free to open issues or submit pull requests.
 
-MIT License.
