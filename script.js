@@ -1,52 +1,15 @@
 function checkLogin() {
     if (!localStorage.getItem("user")) {
-        window.location.href = "login.html";
+        window.location.href = "../HTML/login.html";
     }
 }
 
 function logout() {
     localStorage.removeItem("user");
-    window.location.href = "login.html";
+    window.location.href = "../HTML/login.html";
 }
 
-function autoCategory(name) {
-    name = name.toLowerCase();
-
-    if (
-        name.includes("tesco") ||
-        name.includes("food") ||
-        name.includes("aldi") ||
-        name.includes("restaurant")
-    ) {
-        return "Food";
-    }
-
-    if (
-        name.includes("rent") ||
-        name.includes("house")
-    ) {
-        return "Housing";
-    }
-
-    if (
-        name.includes("uber") ||
-        name.includes("bus") ||
-        name.includes("train")
-    ) {
-        return "Transport";
-    }
-
-    if (
-        name.includes("netflix") ||
-        name.includes("game")
-    ) {
-        return "Entertainment";
-    }
-
-    return "Other";
-}
-
-function addTransaction(type, name, amount) {
+function addTransaction(type, name, amount, category) {
     let transactions = getTransactions();
 
     transactions.push({
@@ -54,7 +17,7 @@ function addTransaction(type, name, amount) {
         type: type,
         name: name,
         amount: Number(amount),
-        category: autoCategory(name),
+        category: category,
         date: new Date().toLocaleDateString()
     });
 
@@ -73,8 +36,10 @@ let editingID = null;
 function openEdit(id) {
     let transaction = getTransactions().find(t => t.id === id);
     editingID = id;
+
     document.getElementById("editName").value = transaction.name;
     document.getElementById("editAmount").value = transaction.amount;
+    document.getElementById("editCategory").value = transaction.category;
 }
 
 function saveEdit() {
@@ -83,7 +48,7 @@ function saveEdit() {
 
     transaction.name = document.getElementById("editName").value;
     transaction.amount = Number(document.getElementById("editAmount").value);
-    transaction.category = autoCategory(transaction.name);
+    transaction.category = document.getElementById("editCategory").value;
 
     saveTransactions(transactions);
     location.reload();
@@ -134,7 +99,11 @@ function createChart(id) {
                     "#EC4899",
                     "#22C55E",
                     "#F59E0B",
-                    "#3B82F6"
+                    "#3B82F6",
+                    "#8B5CF6",
+                    "#EF4444",
+                    "#10B981",
+                    "#9CA3AF"
                 ]
             }]
         }
