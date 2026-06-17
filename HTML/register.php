@@ -1,8 +1,13 @@
+<?php 
+$title = "Register";
+?>
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Register</title>
+    <title><?php echo $title; ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
 </head>
 
 <body class="bg-light">
@@ -16,11 +21,11 @@
         <input id="username" class="form-control my-2" placeholder="Username">
         <input id="password" type="password" class="form-control my-2" placeholder="Password">
 
-        <button class="btn btn-success w-100 my-1" onclick="register()">
+        <button class="btn btn-success w-100 my-1" onclick="registerUser()">
             Register
         </button>
 
-        <a href="login.html" class="btn btn-link w-100">Back to Login</a>
+        <a href="login.php" class="btn btn-link w-100">Back to Login</a>
 
         <div id="msg" class="mt-3"></div>
 
@@ -37,7 +42,7 @@ function saveUsers(users) {
     localStorage.setItem("users", JSON.stringify(users));
 }
 
-function register() {
+function registerUser() {
 
     const user = document.getElementById("username").value.trim();
     const pass = document.getElementById("password").value.trim();
@@ -55,10 +60,9 @@ function register() {
     }
 
     users.push({ username: user, password: pass });
-
     saveUsers(users);
 
-    show("Account created! Go to login", "success");
+    show("Account created! You can now log in.", "success");
 }
 
 function show(msg, type) {

@@ -1,8 +1,13 @@
+<?php 
+$title = "Login";
+?>
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Login</title>
+    <title><?php echo $title; ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
 </head>
 
 <body class="bg-light">
@@ -20,7 +25,7 @@
             Login
         </button>
 
-        <a href="register.html" class="btn btn-link w-100">Create Account</a>
+        <a href="register.php" class="btn btn-link w-100">Create Account</a>
 
         <div id="msg" class="mt-3"></div>
 
@@ -49,7 +54,7 @@ function login() {
     }
 
     localStorage.setItem("user", user);
-    window.location.href = "index.html";
+    window.location.href = "index.php";
 }
 </script>
 

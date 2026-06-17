@@ -85,9 +85,10 @@ body {
 canvas {
     width: 100% !important;
     max-width: 350px;
-    height: 350px !important;
+    height: auto !important;   /* ← FIXED */
     display: block;
     margin: 0 auto;
     border-radius: 20px;
     background: white;
 }
+

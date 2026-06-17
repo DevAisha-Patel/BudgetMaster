@@ -1,156 +1,135 @@
-//Account System
-function checkLogin(){
-    if(!localStorage.getItem("user")){
-        window.location.href="login.html";
+function checkLogin() {
+    if (!localStorage.getItem("user")) {
+        window.location.href = "login.html";
     }
 }
 
-function logout(){
+function logout() {
     localStorage.removeItem("user");
-    window.location.href="login.html";
+    window.location.href = "login.html";
 }
 
-//Auto Category
-function autoCategory(name){
-    name=name.toLowerCase();
+function autoCategory(name) {
+    name = name.toLowerCase();
 
-    if(
+    if (
         name.includes("tesco") ||
         name.includes("food") ||
         name.includes("aldi") ||
         name.includes("restaurant")
-    ){
+    ) {
         return "Food";
     }
 
-
-    if(
+    if (
         name.includes("rent") ||
         name.includes("house")
-    ){
+    ) {
         return "Housing";
     }
 
-
-    if(
+    if (
         name.includes("uber") ||
         name.includes("bus") ||
         name.includes("train")
-    ){
+    ) {
         return "Transport";
     }
 
-
-    if(
+    if (
         name.includes("netflix") ||
         name.includes("game")
-    ){
+    ) {
         return "Entertainment";
     }
 
     return "Other";
-
 }
 
-//Transaction Details
-function addTransaction(type,name,amount){
-    let transactions=getTransactions();
+function addTransaction(type, name, amount) {
+    let transactions = getTransactions();
 
     transactions.push({
-        id:Date.now(),
-        type:type,
-        name:name,
-        amount:Number(amount),
-        category:autoCategory(name),
-        date:new Date().toLocaleDateString()
-
+        id: Date.now(),
+        type: type,
+        name: name,
+        amount: Number(amount),
+        category: autoCategory(name),
+        date: new Date().toLocaleDateString()
     });
+
     saveTransactions(transactions);
 }
 
-function deleteTransaction(id){
-    let transactions=getTransactions();
-
-
-    transactions =
-    transactions.filter(
-        t=>t.id!==id
-    );
+function deleteTransaction(id) {
+    let transactions = getTransactions();
+    transactions = transactions.filter(t => t.id !== id);
     saveTransactions(transactions);
     location.reload();
 }
 
-let editingID=null;
+let editingID = null;
 
-function openEdit(id){
-
-    let transaction =
-    getTransactions()
-    .find(t=>t.id===id);
-    editingID=id;
-    document.getElementById("editName").value =
-    transaction.name;
-    document.getElementById("editAmount").value =
-    transaction.amount;
+function openEdit(id) {
+    let transaction = getTransactions().find(t => t.id === id);
+    editingID = id;
+    document.getElementById("editName").value = transaction.name;
+    document.getElementById("editAmount").value = transaction.amount;
 }
 
-function saveEdit(){
-    let transactions=getTransactions();
-    let transaction =
-    transactions.find(
-        t=>t.id===editingID
-    );
-    transaction.name =
-    document.getElementById("editName").value;
-    transaction.amount =
-    Number(
-        document.getElementById("editAmount").value
-    );
-    transaction.category =
-    autoCategory(transaction.name);
+function saveEdit() {
+    let transactions = getTransactions();
+    let transaction = transactions.find(t => t.id === editingID);
+
+    transaction.name = document.getElementById("editName").value;
+    transaction.amount = Number(document.getElementById("editAmount").value);
+    transaction.category = autoCategory(transaction.name);
+
     saveTransactions(transactions);
     location.reload();
 }
 
-function getTotals(){
-    let transactions=getTransactions();
-    let income=0;
-    let expenses=0;
-    transactions.forEach(t=>{
-        if(t.type==="income"){
-            income+=Number(t.amount);
-        }
-        else{
-            expenses+=Number(t.amount);
+function getTotals() {
+    let transactions = getTransactions();
+    let income = 0;
+    let expenses = 0;
+
+    transactions.forEach(t => {
+        if (t.type === "income") {
+            income += Number(t.amount);
+        } else {
+            expenses += Number(t.amount);
         }
     });
-    return{
-        income,expenses,balance:income-expenses
+
+    return {
+        income,
+        expenses,
+        balance: income - expenses
     };
 }
 
-//Chart
-function createChart(id){
-    let canvas=document.getElementById(id);
-    if(!canvas)return;
-    let transactions=getTransactions();
-    let categories={};
-    transactions.forEach(t=>{
-        if(t.type==="expense"){
+function createChart(id) {
+    let canvas = document.getElementById(id);
+    if (!canvas) return;
+
+    let transactions = getTransactions();
+    let categories = {};
+
+    transactions.forEach(t => {
+        if (t.type === "expense") {
             categories[t.category] =
-            (categories[t.category] || 0)
-            + Number(t.amount);
+                (categories[t.category] || 0) + Number(t.amount);
         }
     });
 
-    new Chart(canvas,{
-        type:"doughnut",
-        data:{
-            labels:Object.keys(categories),
-            datasets:[{
-                data:Object.values(categories),
-                backgroundColor:[
-
+    new Chart(canvas, {
+        type: "doughnut",
+        data: {
+            labels: Object.keys(categories),
+            datasets: [{
+                data: Object.values(categories),
+                backgroundColor: [
                     "#6D5EF8",
                     "#EC4899",
                     "#22C55E",
@@ -160,4 +139,10 @@ function createChart(id){
             }]
         }
     });
+}
+
+function addSavings(amount) {
+    let data = getSavingsData();
+    data.saved += Number(amount);
+    saveSavingsData(data);
 }
