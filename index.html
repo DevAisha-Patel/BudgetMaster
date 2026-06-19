@@ -49,7 +49,7 @@ fetch("../HTML/navbar.html")
         <button class="btn btn-gradient" disabled>Coming Soon</button>
     </div>
 
-    <!-- ⭐ NEW SAVINGS GOAL SECTION ⭐ -->
+    <!-- SAVINGS GOAL SECTION -->
     <div class="card-modern mt-4" id="goalCard">
         <h4>Savings Goal</h4>
         <p>Your progress towards your savings goal.</p>
@@ -68,6 +68,12 @@ fetch("../HTML/navbar.html")
         <h4>Recent Transactions</h4>
         <div id="transactions"></div>
         <a href="../HTML/transactions.html" class="btn btn-light w-100 mt-3">View All Transactions</a>
+    </div>
+
+    <div class="card-modern mt-4 text-center">
+        <h4>Monthly Overview</h4>
+        <p class="text-muted">See your spending month by month, recurring payments, and trends.</p>
+        <a href="../HTML/monthly.html" class="btn btn-gradient">View Monthly Stats</a>
     </div>
 
 </div>
@@ -91,7 +97,7 @@ function loadDashboard() {
     document.getElementById("balance").innerText = totals.balance;
     document.getElementById("goal").innerText = goal;
 
-    // ⭐ SAVINGS GOAL LOGIC ⭐
+    // SAVINGS GOAL LOGIC 
     let percent = goal > 0 ? (savings.saved / goal) * 100 : 0;
     percent = Math.min(percent, 100);
 

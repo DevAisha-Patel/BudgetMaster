@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Monthly Overview</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div id="navbar"></div>
+<script>
+  fetch("../HTML/navbar.html")
+    .then(res => res.text())
+    .then(html => document.getElementById("navbar").innerHTML = html);
+</script>
+
+<div class="container py-4">
+
+  <div class="hero mb-4">
+    <h2>Monthly Overview</h2>
+    <p>Track your spending month by month.</p>
+  </div>
+
+  <!-- Month Selector -->
+  <div class="card-modern mb-4 d-flex align-items-center gap-3 flex-wrap">
+    <label for="monthPicker" class="fw-bold mb-0">Select Month:</label>
+    <input type="month" id="monthPicker" class="form-control w-auto">
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card-modern text-center">
+        <h6>Total Income</h6>
+        <h2 class="text-success">£<span id="monthIncome">0</span></h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-modern text-center">
+        <h6>Total Spending</h6>
+        <h2 class="text-danger">£<span id="monthExpenses">0</span></h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-modern text-center">
+        <h6>Net Balance</h6>
+        <h2>£<span id="monthBalance">0</span></h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recurring Payments -->
+  <div class="card-modern mb-4">
+    <h4>Recurring Payments This Month</h4>
+    <p class="text-muted small">Expenses you marked as recurring when adding them.</p>
+    <div id="recurringList">
+      <p class="text-muted">No recurring payments this month.</p>
+    </div>
+    <div id="recurringTotal" class="mt-2 text-end fw-bold text-danger"></div>
+  </div>
+
+  <!-- Category Breakdown -->
+  <div class="card-modern mb-4">
+    <h4>Category Breakdown</h4>
+    <div id="categoryBreakdown">
+      <p class="text-muted">No expenses this month.</p>
+    </div>
+  </div>
+
+  <!-- Line Chart -->
+  <div class="card-modern">
+    <h4>Spending Across All Months</h4>
+    <p class="text-muted small">Income vs spending for every month with transactions.</p>
+    <canvas id="monthlyLineChart"></canvas>
+  </div>
+
+</div>
+
+<script src="../data.js"></script>
+<script src="../script.js"></script>
+<script>
+  checkLogin();
+
+  // Default picker to current month
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  document.getElementById("monthPicker").value = currentMonth;
+
+  let lineChart = null;
+
+  function getYearMonth(dateStr) {
+    // Handle both "2026-06-18" (ISO) and "18/06/2026" (locale) formats
+    if (!dateStr) return "";
+    if (dateStr.includes("/")) {
+      const parts = dateStr.split("/");
+      // parts = ["18", "06", "2026"]
+      return `${parts[2]}-${parts[1].padStart(2, '0')}`;
+    }
+    const d = new Date(dateStr);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function formatLabel(ym) {
+    const [y, m] = ym.split("-");
+    return new Date(y, m - 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  }
+
+  function getAllTransactions() {
+    // Get current active transactions
+    let all = getTransactions();
+    const user = getUser();
+
+    // Merge in any archived months from past resets
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key.startsWith("archive_") && key.endsWith("_" + user)) {
+        try {
+          const archived = JSON.parse(localStorage.getItem(key)) || [];
+          all = all.concat(archived);
+        } catch(e) {}
+      }
+    }
+    return all;
+  }
+
+  function loadMonthly() {
+    const selected = document.getElementById("monthPicker").value;
+    const allTransactions = getAllTransactions();
+    const monthTxns = allTransactions.filter(t => getYearMonth(t.date) === selected);
+
+    // --- Summary ---
+    const income = monthTxns
+      .filter(t => t.type === "income")
+      .reduce((s, t) => s + Number(t.amount), 0);
+    const expenses = monthTxns
+      .filter(t => t.type === "expense")
+      .reduce((s, t) => s + Number(t.amount), 0);
+
+    document.getElementById("monthIncome").innerText = income.toFixed(2);
+    document.getElementById("monthExpenses").innerText = expenses.toFixed(2);
+
+    const balanceEl = document.getElementById("monthBalance");
+    const balance = income - expenses;
+    balanceEl.innerText = balance.toFixed(2);
+    balanceEl.className = balance >= 0 ? "text-success" : "text-danger";
+
+    // --- Recurring Payments ---
+    const recurringThisMonth = monthTxns.filter(t =>
+      t.type === "expense" && t.recurring === true
+    );
+
+    const recurringDiv = document.getElementById("recurringList");
+    const recurringTotalEl = document.getElementById("recurringTotal");
+
+    if (recurringThisMonth.length === 0) {
+      recurringDiv.innerHTML = `<p class="text-muted">No recurring payments this month.</p>`;
+      recurringTotalEl.innerText = "";
+    } else {
+      const recurringTotal = recurringThisMonth.reduce((s, t) => s + Number(t.amount), 0);
+      recurringDiv.innerHTML = recurringThisMonth.map(t => `
+        <div class="transaction d-flex justify-content-between align-items-center">
+          <div>
+            <b>${t.name}</b>
+            <span class="badge bg-secondary ms-2">🔁 Recurring</span>
+            <br><small class="text-muted">${t.category} · ${t.date}</small>
+          </div>
+          <span class="text-danger fw-bold">-£${Number(t.amount).toFixed(2)}</span>
+        </div>
+      `).join("");
+      recurringTotalEl.innerText = `Total recurring: £${recurringTotal.toFixed(2)}`;
+    }
+
+    // --- Category Breakdown ---
+    const categories = {};
+    monthTxns.filter(t => t.type === "expense").forEach(t => {
+      categories[t.category] = (categories[t.category] || 0) + Number(t.amount);
+    });
+
+    const catDiv = document.getElementById("categoryBreakdown");
+    if (Object.keys(categories).length === 0) {
+      catDiv.innerHTML = `<p class="text-muted">No expenses this month.</p>`;
+    } else {
+      const sortedCats = Object.entries(categories).sort((a, b) => b[1] - a[1]);
+      const maxAmt = sortedCats[0][1];
+      catDiv.innerHTML = sortedCats.map(([cat, amt]) => {
+        const pct = ((amt / maxAmt) * 100).toFixed(0);
+        return `
+          <div class="mb-2">
+            <div class="d-flex justify-content-between mb-1">
+              <span>${cat}</span>
+              <span class="text-danger">£${amt.toFixed(2)}</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-danger" style="width: ${pct}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // --- Line Chart ---
+    buildLineChart(allTransactions);
+  }
+
+  function buildLineChart(allTransactions) {
+    const monthSet = new Set();
+    allTransactions.forEach(t => monthSet.add(getYearMonth(t.date)));
+    // Remove any empty strings from bad date parses
+    monthSet.delete("");
+    const sortedMonths = Array.from(monthSet).sort();
+
+    const spendingData = sortedMonths.map(ym =>
+      allTransactions
+        .filter(t => getYearMonth(t.date) === ym && t.type === "expense")
+        .reduce((s, t) => s + Number(t.amount), 0)
+    );
+
+    const incomeData = sortedMonths.map(ym =>
+      allTransactions
+        .filter(t => getYearMonth(t.date) === ym && t.type === "income")
+        .reduce((s, t) => s + Number(t.amount), 0)
+    );
+
+    const labels = sortedMonths.map(formatLabel);
+    const ctx = document.getElementById("monthlyLineChart").getContext("2d");
+
+    if (lineChart) lineChart.destroy();
+
+    lineChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Spending",
+            data: spendingData,
+            borderColor: "#e74c3c",
+            backgroundColor: "rgba(231,76,60,0.1)",
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          },
+          {
+            label: "Income",
+            data: incomeData,
+            borderColor: "#2ecc71",
+            backgroundColor: "rgba(46,204,113,0.1)",
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: "top" },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` £${ctx.parsed.y.toFixed(2)}`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { callback: val => `£${val}` }
+          }
+        }
+      }
+    });
+  }
+
+  document.getElementById("monthPicker").addEventListener("change", loadMonthly);
+  loadMonthly();
+</script>
+
+</body>
+</html>

@@ -2,6 +2,7 @@ function checkLogin() {
     if (!localStorage.getItem("user")) {
         window.location.href = "../HTML/login.html";
     }
+    checkMonthlyReset();
 }
 
 function logout() {
@@ -9,19 +10,31 @@ function logout() {
     window.location.href = "../HTML/login.html";
 }
 
-function addTransaction(type, name, amount, category) {
-    let transactions = getTransactions();
+function checkMonthlyReset() {
+    const user = getUser();
+    if (!user) return;
 
-    transactions.push({
-        id: Date.now(),
-        type: type,
-        name: name,
-        amount: Number(amount),
-        category: category,
-        date: new Date().toLocaleDateString()
-    });
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const lastMonthKey = getKey("lastMonth");
+    const lastMonth = localStorage.getItem(lastMonthKey);
 
-    saveTransactions(transactions);
+    if (!lastMonth) {
+        localStorage.setItem(lastMonthKey, currentMonth);
+        return;
+    }
+
+    if (lastMonth === currentMonth) return;
+
+    const transactions = getTransactions();
+
+    const archiveKey = getKey("archive_" + lastMonth);
+    localStorage.setItem(archiveKey, JSON.stringify(transactions));
+
+    // Keep income, wipe expenses for the new month
+    saveTransactions(transactions.filter(t => t.type === "income"));
+
+    localStorage.setItem(lastMonthKey, currentMonth);
 }
 
 function deleteTransaction(id) {
